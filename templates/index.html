@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URL Phishing Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="bg-decoration" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="brand" onclick="switchTab('scanner')">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">URL Phishing Detector</span>
+          <span class="brand-subtitle">Random Forest ML Security</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="scanner" onclick="switchTab('scanner')" role="tab" aria-selected="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          Scanner
+        </button>
+        <button class="nav-tab" data-tab="history" onclick="switchTab('history')" role="tab" aria-selected="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          History
+        </button>
+        <button class="nav-tab" data-tab="modellab" onclick="switchTab('modellab')" role="tab" aria-selected="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          Model Lab
+        </button>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="db-pill" title="Active Database Backend">
+          <span class="db-dot"></span>
+          <span id="dbEngineBadge">{{ db_engine }}</span>
+        </span>
+        <button class="icon-btn" id="themeToggle" onclick="toggleTheme()" title="Toggle Light / Dark Mode" aria-label="Toggle theme">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== TAB 1: SCANNER ==================== -->
+    <section id="tab-scanner" class="tab-panel active">
+      <div class="hero">
+        <div class="hero-badge">
+          <span class="pulse-dot"></span>
+          Powered by Random Forest &amp; Lexical URL Analysis
+        </div>
+        <h1>Check any URL before you click.</h1>
+        <p class="hero-desc">
+          Paste a website link below to detect phishing, suspicious keywords, typosquatting, and deceptive structures in real time.
+        </p>
+
+        <!-- URL Scanner Card -->
+        <div class="scanner-card">
+          <form id="scanForm" onsubmit="event.preventDefault(); analyzeUrl();">
+            <div class="input-wrapper">
+              <span class="input-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </span>
+              <input
+                type="text"
+                id="urlInput"
+                placeholder="https://example.com or http://suspicious-login-site.xyz"
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Enter URL to check"
+              />
+              <button type="button" class="inline-btn" onclick="pasteFromClipboard()" title="Paste from clipboard">Paste</button>
+              <button type="button" class="inline-btn hidden" id="clearInputBtn" onclick="clearUrlInput()" title="Clear input">&times;</button>
+              <button type="submit" class="primary-btn" id="scanBtn">
+                <span id="scanBtnText">Analyze URL</span>
+                <span id="scanSpinner" class="spinner hidden"></span>
+              </button>
+            </div>
+          </form>
+
+          <div id="inputError" class="input-error hidden" role="alert"></div>
+
+          <div class="samples-row">
+            <span class="samples-label">Try an example:</span>
+            <button type="button" class="sample-chip chip-safe" onclick="fillAndScan('https://www.google.com')">google.com</button>
+            <button type="button" class="sample-chip chip-safe" onclick="fillAndScan('https://en.wikipedia.org/wiki/North_Dakota')">wikipedia.org</button>
+            <button type="button" class="sample-chip chip-phish" onclick="fillAndScan('http://login-verify-payment-security.com')">login-verify-payment</button>
+            <button type="button" class="sample-chip chip-phish" onclick="fillAndScan('http://gooogle.com')">gooogle.com</button>
+            <button type="button" class="sample-chip chip-phish" onclick="fillAndScan('http://192.168.1.10/webscr/login.php?account=verify')">IP + webscr</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Panel -->
+      <div id="resultPanel" class="result-panel hidden" aria-live="polite">
+        <div class="result-banner" id="resultBanner">
+          <div class="result-left">
+            <div class="verdict-icon" id="verdictIcon"></div>
+            <div>
+              <div class="verdict-row">
+                <h2 id="verdictTitle">Safe</h2>
+                <span class="risk-badge" id="riskBadge">Low Risk</span>
+              </div>
+              <p class="verdict-url" id="verdictUrl"></p>
+            </div>
+          </div>
+          <div class="result-meta">
+            <div class="meta-item">
+              <span class="meta-label">Confidence</span>
+              <strong id="metaConfidence">--%</strong>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Scan Time</span>
+              <strong id="metaTime">-- ms</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <!-- Gauge Card -->
+          <div class="sub-card gauge-card">
+            <h3>Risk Score</h3>
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 200 120" class="gauge-svg">
+                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="var(--border)" stroke-width="16" stroke-linecap="round" />
+                <path id="gaugeArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#10b981" stroke-width="16" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+              </svg>
+              <div class="gauge-value">
+                <span id="gaugeScore">0</span>
+                <small>/ 100</small>
+              </div>
+            </div>
+            <div class="score-breakdown">
+              <div class="breakdown-row">
+                <span>Random Forest ML</span>
+                <strong id="mlProbText">0%</strong>
+              </div>
+              <div class="mini-progress"><div id="mlProbBar" class="mini-bar"></div></div>
+
+              <div class="breakdown-row mt-sm">
+                <span>Lexical Signals</span>
+                <strong id="lexScoreText">0%</strong>
+              </div>
+              <div class="mini-progress"><div id="lexScoreBar" class="mini-bar"></div></div>
+            </div>
+          </div>
+
+          <!-- Reasons Card -->
+          <div class="sub-card reasons-card">
+            <h3>Analysis Breakdown</h3>
+            <ul id="reasonsList" class="reasons-list"></ul>
+          </div>
+        </div>
+
+        <!-- Collapsible Technical Features -->
+        <div class="sub-card features-card">
+          <button type="button" class="collapse-toggle" onclick="toggleFeatures()">
+            <span>
+              <strong>Extracted URL Features</strong>
+              <small id="featureCountLabel" class="muted"></small>
+            </span>
+            <svg id="featuresChevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="featuresContent" class="features-content hidden">
+            <div class="feature-tabs">
+              <button type="button" class="mini-tab active" onclick="showFeatureSubtab('lexical', this)">Lexical &amp; Structural (Ch. 6)</button>
+              <button type="button" class="mini-tab" onclick="showFeatureSubtab('uci', this)">PhishingData.csv Mapping (10)</button>
+              <button type="button" class="mini-tab" onclick="showFeatureSubtab('json', this)">Raw JSON</button>
+            </div>
+            <div id="lexicalFeaturesGrid" class="features-grid"></div>
+            <div id="uciFeaturesGrid" class="features-grid hidden"></div>
+            <pre id="rawJsonBox" class="raw-json hidden"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Overview Row -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div>
+            <span class="kpi-label">Total URLs Scanned</span>
+            <strong class="kpi-value" id="kpiTotal">0</strong>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div>
+            <span class="kpi-label">Safe Links</span>
+            <strong class="kpi-value" id="kpiSafe">0</strong>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon red">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          </div>
+          <div>
+            <span class="kpi-label">Phishing Detected</span>
+            <strong class="kpi-value" id="kpiPhish">0</strong>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+          </div>
+          <div>
+            <span class="kpi-label">Average Risk Score</span>
+            <strong class="kpi-value" id="kpiAvgRisk">0%</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: HISTORY ==================== -->
+    <section id="tab-history" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Scan History</h2>
+          <p class="muted">Records persisted in the <code>url_data</code> database table for tracking and analysis.</p>
+        </div>
+        <div class="header-actions">
+          <a href="/api/export" class="secondary-btn">Export CSV</a>
+          <button type="button" class="danger-outline-btn" onclick="clearAllHistory()">Clear All</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <input type="text" id="historySearch" class="search-input" placeholder="Search URLs..." oninput="loadHistory()" />
+          <div class="filter-group">
+            <button type="button" class="filter-pill active" data-filter="" onclick="setHistoryFilter('', this)">All</button>
+            <button type="button" class="filter-pill" data-filter="Safe" onclick="setHistoryFilter('Safe', this)">Safe</button>
+            <button type="button" class="filter-pill" data-filter="Phishing" onclick="setHistoryFilter('Phishing', this)">Phishing</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>URL</th>
+                <th>Verdict</th>
+                <th>Risk Score</th>
+                <th>Confidence</th>
+                <th>Timestamp</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr><td colspan="6" class="empty-cell">Loading scan history...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MODEL LAB ==================== -->
+    <section id="tab-modellab" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Model Performance &amp; Dataset Lab</h2>
+          <p class="muted">Real evaluation metrics trained on <strong>PhishingData.csv</strong> (11,055 URLs, 30 features).</p>
+        </div>
+      </div>
+
+      <!-- Dataset Summary -->
+      <div class="kpi-grid mb-lg" id="datasetSummaryGrid"></div>
+
+      <!-- Model Comparison + Confusion Matrix -->
+      <div class="lab-grid mb-lg">
+        <div class="card">
+          <h3>Algorithm Comparison</h3>
+          <p class="muted small mb-md">Held-out 80/20 stratified test set (positive class: Phishing).</p>
+          <div id="modelComparisonList" class="comparison-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Confusion Matrix (Random Forest)</h3>
+          <p class="muted small mb-md">Predicted vs actual labels across 2,211 test samples.</p>
+          <div id="confusionMatrixWrap" class="cm-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Feature Importances -->
+      <div class="card mb-lg">
+        <h3>Top 12 Most Important Features</h3>
+        <p class="muted small mb-md">Gini importance weights from the full 30-feature Random Forest classifier.</p>
+        <div id="featureImportanceChart" class="importance-chart"></div>
+      </div>
+
+      <!-- Interactive 30-Feature Predictor -->
+      <div class="card">
+        <div class="section-header compact">
+          <div>
+            <h3>Interactive 30-Feature Predictor</h3>
+            <p class="muted small">Test any combination of PhishingData.csv features (<code>1</code> Legitimate, <code>0</code> Suspicious, <code>-1</code> Phishing) on the full 97%+ Random Forest model.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="secondary-btn" onclick="loadUciSample('safe')">Load Safe Sample</button>
+            <button type="button" class="secondary-btn" onclick="loadUciSample('phishing')">Load Phishing Sample</button>
+            <button type="button" class="primary-btn" onclick="predictUciFeatures()">Run Full Model</button>
+          </div>
+        </div>
+
+        <div id="uciLabResult" class="uci-result hidden"></div>
+        <div id="uciFormGrid" class="uci-form-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>URL Phishing Detector &bull; Python, Flask, Scikit-learn (Random Forest) &amp; SQL</span>
+      <span class="muted">22CSE58 Mini Project &bull; Real-time Cybersecurity Awareness</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

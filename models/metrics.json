@@ -1,0 +1,216 @@
+{
+  "dataset": {
+    "name": "PhishingData.csv (UCI Phishing Websites Dataset)",
+    "total_rows": 11055,
+    "train_rows": 8844,
+    "test_rows": 2211,
+    "feature_count": 30,
+    "url_feature_count": 10,
+    "safe_count": 6157,
+    "phishing_count": 4898
+  },
+  "models": {
+    "rf_full": {
+      "name": "Random Forest (30 Features)",
+      "accuracy": 97.42,
+      "precision": 97.82,
+      "recall": 96.33,
+      "f1_score": 97.07,
+      "confusion_matrix": [
+        [
+          944,
+          36
+        ],
+        [
+          21,
+          1210
+        ]
+      ]
+    },
+    "lr_full": {
+      "name": "Logistic Regression (30 Features)",
+      "accuracy": 92.9,
+      "precision": 93.54,
+      "recall": 90.2,
+      "f1_score": 91.84,
+      "confusion_matrix": [
+        [
+          884,
+          96
+        ],
+        [
+          61,
+          1170
+        ]
+      ]
+    },
+    "rf_url": {
+      "name": "Random Forest (10 URL-Only Features)",
+      "accuracy": 91.0,
+      "precision": 90.47,
+      "recall": 89.08,
+      "f1_score": 89.77
+    }
+  },
+  "feature_names": [
+    "having_IPhaving_IP_Address",
+    "URLURL_Length",
+    "Shortining_Service",
+    "having_At_Symbol",
+    "double_slash_redirecting",
+    "Prefix_Suffix",
+    "having_Sub_Domain",
+    "SSLfinal_State",
+    "Domain_registeration_length",
+    "Favicon",
+    "port",
+    "HTTPS_token",
+    "Request_URL",
+    "URL_of_Anchor",
+    "Links_in_tags",
+    "SFH",
+    "Submitting_to_email",
+    "Abnormal_URL",
+    "Redirect",
+    "on_mouseover",
+    "RightClick",
+    "popUpWidnow",
+    "Iframe",
+    "age_of_domain",
+    "DNSRecord",
+    "web_traffic",
+    "Page_Rank",
+    "Google_Index",
+    "Links_pointing_to_page",
+    "Statistical_report"
+  ],
+  "url_feature_names": [
+    "having_IPhaving_IP_Address",
+    "URLURL_Length",
+    "Shortining_Service",
+    "having_At_Symbol",
+    "double_slash_redirecting",
+    "Prefix_Suffix",
+    "having_Sub_Domain",
+    "SSLfinal_State",
+    "port",
+    "HTTPS_token"
+  ],
+  "feature_importances": [
+    {
+      "feature": "SSLfinal_State",
+      "importance": 32.85
+    },
+    {
+      "feature": "URL_of_Anchor",
+      "importance": 23.85
+    },
+    {
+      "feature": "web_traffic",
+      "importance": 7.21
+    },
+    {
+      "feature": "having_Sub_Domain",
+      "importance": 6.76
+    },
+    {
+      "feature": "Links_in_tags",
+      "importance": 4.29
+    },
+    {
+      "feature": "Prefix_Suffix",
+      "importance": 4.15
+    },
+    {
+      "feature": "SFH",
+      "importance": 1.99
+    },
+    {
+      "feature": "Links_pointing_to_page",
+      "importance": 1.95
+    },
+    {
+      "feature": "Request_URL",
+      "importance": 1.87
+    },
+    {
+      "feature": "Domain_registeration_length",
+      "importance": 1.63
+    },
+    {
+      "feature": "age_of_domain",
+      "importance": 1.61
+    },
+    {
+      "feature": "having_IPhaving_IP_Address",
+      "importance": 1.28
+    }
+  ],
+  "samples": {
+    "phishing": {
+      "having_IPhaving_IP_Address": -1,
+      "URLURL_Length": 1,
+      "Shortining_Service": 1,
+      "having_At_Symbol": 1,
+      "double_slash_redirecting": -1,
+      "Prefix_Suffix": -1,
+      "having_Sub_Domain": -1,
+      "SSLfinal_State": -1,
+      "Domain_registeration_length": -1,
+      "Favicon": 1,
+      "port": 1,
+      "HTTPS_token": -1,
+      "Request_URL": 1,
+      "URL_of_Anchor": -1,
+      "Links_in_tags": 1,
+      "SFH": -1,
+      "Submitting_to_email": -1,
+      "Abnormal_URL": -1,
+      "Redirect": 0,
+      "on_mouseover": 1,
+      "RightClick": 1,
+      "popUpWidnow": 1,
+      "Iframe": 1,
+      "age_of_domain": -1,
+      "DNSRecord": -1,
+      "web_traffic": -1,
+      "Page_Rank": -1,
+      "Google_Index": 1,
+      "Links_pointing_to_page": 1,
+      "Statistical_report": -1
+    },
+    "safe": {
+      "having_IPhaving_IP_Address": 1,
+      "URLURL_Length": 0,
+      "Shortining_Service": -1,
+      "having_At_Symbol": 1,
+      "double_slash_redirecting": 1,
+      "Prefix_Suffix": -1,
+      "having_Sub_Domain": 1,
+      "SSLfinal_State": 1,
+      "Domain_registeration_length": -1,
+      "Favicon": 1,
+      "port": 1,
+      "HTTPS_token": 1,
+      "Request_URL": 1,
+      "URL_of_Anchor": 0,
+      "Links_in_tags": 0,
+      "SFH": -1,
+      "Submitting_to_email": 1,
+      "Abnormal_URL": 1,
+      "Redirect": 0,
+      "on_mouseover": -1,
+      "RightClick": 1,
+      "popUpWidnow": -1,
+      "Iframe": 1,
+      "age_of_domain": -1,
+      "DNSRecord": -1,
+      "web_traffic": 0,
+      "Page_Rank": -1,
+      "Google_Index": 1,
+      "Links_pointing_to_page": 1,
+      "Statistical_report": 1
+    }
+  },
+  "training_seconds": 1.19
+}
